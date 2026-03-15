@@ -1,4 +1,4 @@
-# 🦀 Claw-WebUI — OpenClaw + Open WebUI Entegrasyonu
+# Claw-WebUI - OpenClaw + Open WebUI Entegrasyonu
 
 Docker ile tek komutla çalıştırılabilen **OpenClaw AI Gateway** + **Open WebUI** chat arayüzü entegrasyonu.
 
@@ -14,7 +14,7 @@ Kullanıcı → Open WebUI (chat arayüzü)
 
 ---
 
-## 🚀 Hızlı Başlangıç
+## Hızlı Başlangıç
 
 ```bash
 # 1. Klasöre gir
@@ -32,7 +32,7 @@ open http://localhost:3001
 
 ---
 
-## 📋 Manuel Kurulum
+## Manuel Kurulum
 
 ### Gereksinimler
 
@@ -123,7 +123,7 @@ docker compose restart
 
 ---
 
-## 🏗️ Mimari
+## Mimari
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -165,7 +165,7 @@ OpenClaw gateway `chatCompletions` endpoint'i (`/v1/chat/completions`) sunar ama
 
 ---
 
-## 📁 Dosya Yapısı
+## Dosya Yapısı
 
 ```
 claw-webui/
@@ -182,7 +182,7 @@ claw-webui/
 
 ---
 
-## ⚙️ Yapılandırma
+## Yapılandırma
 
 ### Ortam Değişkenleri (.env)
 
@@ -234,7 +234,7 @@ docker compose restart openclaw
 
 ---
 
-## 🔧 Sorun Giderme
+## Sorun Giderme
 
 ### Model listesi boş
 
@@ -298,7 +298,7 @@ docker compose logs -f open-webui
 
 ---
 
-## 📌 Yararlı Komutlar
+## Yararlı Komutlar
 
 ```bash
 # Container durumları
@@ -326,6 +326,6 @@ docker exec openclaw-gateway node openclaw.mjs status
 
 ---
 
-## 📄 Lisans
+## Lisans
 
 Bu entegrasyon paketi, [OpenClaw](https://openclaw.ai) ve [Open WebUI](https://openwebui.com) projelerini bağlar. Her iki projenin kendi lisans koşulları geçerlidir.
