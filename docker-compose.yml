@@ -1,0 +1,87 @@
+version: "3.8"
+
+# ============================================================
+# OpenClaw + Open WebUI — Tam Entegrasyon
+# ============================================================
+# Kullanım:
+#   1. cp .env.example .env && nano .env
+#   2. docker compose up -d
+#   3. http://localhost:3001 adresini aç
+# ============================================================
+
+services:
+  # ── OpenClaw Gateway ──────────────────────────────────────
+  # AI Gateway — multi-provider LLM erişimi (Together, OpenRouter, OpenAI vb.)
+  openclaw:
+    image: ghcr.io/openclaw/openclaw:latest
+    container_name: openclaw-gateway
+    command: ["node", "openclaw.mjs", "gateway", "--allow-unconfigured", "--bind", "lan"]
+    environment:
+      - GATEWAY_BIND=0.0.0.0
+      - GATEWAY_PORT=18789
+      - GATEWAY_TAILSCALE_MODE=off
+      - OPENCLAW_GATEWAY_CONTROLUI_DANGEROUSLYALLOWHOSTHEADERORIGINFALLBACK=true
+      - TOGETHER_API_KEY=${TOGETHER_API_KEY:-}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+    volumes:
+      - openclaw-data:/home/node/.openclaw
+    networks:
+      - claw-net
+    restart: always
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:18789/',r=>{process.exit(r.statusCode===200?0:1)}).on('error',()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  # ── API Proxy ─────────────────────────────────────────────
+  # OpenClaw'ın eksik /v1/models endpoint'ini tamamlar
+  # /v1/models → statik model listesi döner
+  # /v1/chat/completions → OpenClaw gateway'e proxy
+  proxy:
+    image: node:20-alpine
+    container_name: openclaw-proxy
+    command: ["node", "/app/server.js"]
+    environment:
+      - OPENCLAW_HOST=openclaw-gateway
+      - OPENCLAW_PORT=18789
+      - PROXY_PORT=8000
+    volumes:
+      - ./proxy/server.js:/app/server.js:ro
+    networks:
+      - claw-net
+    depends_on:
+      openclaw:
+        condition: service_healthy
+    restart: always
+
+  # ── Open WebUI ────────────────────────────────────────────
+  # Modern chat arayüzü — OpenClaw'a proxy üzerinden bağlanır
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    ports:
+      - "${WEBUI_PORT:-3001}:8080"
+    environment:
+      - OPENAI_API_BASE_URL=http://openclaw-proxy:8000/v1
+      - OPENAI_API_KEY=${GATEWAY_TOKEN:-changeme}
+      - WEBUI_AUTH=${WEBUI_AUTH:-true}
+      - ENABLE_OLLAMA_API=false
+      - WEBUI_NAME=${WEBUI_NAME:-OpenClaw Chat}
+    volumes:
+      - webui-data:/app/backend/data
+    networks:
+      - claw-net
+    depends_on:
+      - proxy
+    restart: always
+
+volumes:
+  openclaw-data:
+  webui-data:
+
+networks:
+  claw-net:
+    driver: bridge

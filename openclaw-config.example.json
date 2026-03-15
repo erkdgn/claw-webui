@@ -1,0 +1,50 @@
+{
+  "gateway": {
+    "mode": "local",
+    "controlUi": {
+      "dangerouslyAllowHostHeaderOriginFallback": true
+    },
+    "auth": {
+      "mode": "token"
+    },
+    "trustedProxies": [
+      "172.16.0.0/12",
+      "10.0.0.0/8",
+      "192.168.0.0/16"
+    ],
+    "http": {
+      "endpoints": {
+        "chatCompletions": {
+          "enabled": true
+        }
+      }
+    }
+  },
+  "models": {
+    "mode": "merge",
+    "providers": {
+      "together": {
+        "baseUrl": "https://api.together.xyz/v1",
+        "api": "openai-completions",
+        "models": [
+          { "id": "moonshotai/Kimi-K2.5", "name": "Kimi K2.5", "api": "openai-completions", "reasoning": true, "contextWindow": 262144 },
+          { "id": "deepseek-ai/DeepSeek-R1", "name": "DeepSeek R1", "api": "openai-completions", "reasoning": true, "contextWindow": 131072 },
+          { "id": "deepseek-ai/DeepSeek-V3.1", "name": "DeepSeek V3.1", "api": "openai-completions" },
+          { "id": "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8", "name": "Llama 4 Maverick", "api": "openai-completions" },
+          { "id": "meta-llama/Llama-3.3-70B-Instruct-Turbo", "name": "Llama 3.3 70B", "api": "openai-completions" },
+          { "id": "Qwen/Qwen3-235B-A22B-fp8-tput", "name": "Qwen 3 235B", "api": "openai-completions", "reasoning": true },
+          { "id": "Qwen/Qwen2.5-Coder-32B-Instruct", "name": "Qwen 2.5 Coder 32B", "api": "openai-completions" },
+          { "id": "google/gemma-3-27b-it", "name": "Gemma 3 27B", "api": "openai-completions" }
+        ]
+      }
+    }
+  },
+  "agents": {
+    "defaults": {
+      "model": {
+        "primary": "together/moonshotai/Kimi-K2.5",
+        "fallbacks": ["together/deepseek-ai/DeepSeek-R1"]
+      }
+    }
+  }
+}
